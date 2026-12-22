@@ -28,6 +28,8 @@ const S = {
     myListings: "My listings",
     orders: "Orders",
     askQuestion: "Ask a question",
+    marketPrice: "Market price",
+    deliveryWeather: "Delivery weather",
     askPrompt: "Ask me anything about Farm Market. You can type, or tap the 🎤 and speak.",
     loginFirst: "Please log in as a farmer first, then I can help you list a crop.",
     pickCategory: "Step 1 of 5: What type of crop is it?",
@@ -64,6 +66,8 @@ const S = {
     myListings: "मेरी सूची",
     orders: "ऑर्डर",
     askQuestion: "सवाल पूछें",
+    marketPrice: "मंडी भाव",
+    deliveryWeather: "डिलीवरी मौसम",
     askPrompt: "Farm Market के बारे में कुछ भी पूछें। टाइप करें या 🎤 दबाकर बोलें।",
     loginFirst: "पहले किसान के रूप में लॉगिन करें, फिर मैं फसल डालने में मदद करूँगा।",
     pickCategory: "चरण 1/5: यह किस प्रकार की फसल है?",
@@ -100,6 +104,8 @@ const S = {
     myListings: "ನನ್ನ ಪಟ್ಟಿ",
     orders: "ಆರ್ಡರ್‌ಗಳು",
     askQuestion: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
+    marketPrice: "ಮಂಡಿ ಬೆಲೆ",
+    deliveryWeather: "ಡೆಲಿವರಿ ಹವಾಮಾನ",
     askPrompt: "Farm Market ಬಗ್ಗೆ ಏನು ಬೇಕಾದರೂ ಕೇಳಿ. ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 🎤 ಒತ್ತಿ ಮಾತನಾಡಿ.",
     loginFirst: "ಮೊದಲು ರೈತರಾಗಿ ಲಾಗಿನ್ ಆಗಿ, ನಂತರ ಬೆಳೆ ಹಾಕಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
     pickCategory: "ಹಂತ 1/5: ಇದು ಯಾವ ರೀತಿಯ ಬೆಳೆ?",
@@ -136,6 +142,8 @@ const S = {
     myListings: "నా జాబితా",
     orders: "ఆర్డర్లు",
     askQuestion: "ప్రశ్న అడగండి",
+    marketPrice: "మండీ ధర",
+    deliveryWeather: "డెలివరీ వాతావరణం",
     askPrompt: "Farm Market గురించి ఏదైనా అడగండి. టైప్ చేయండి లేదా 🎤 నొక్కి మాట్లాడండి.",
     loginFirst: "ముందు రైతుగా లాగిన్ అవ్వండి, అప్పుడు పంటను జాబితా చేయడంలో నేను సహాయం చేస్తాను.",
     pickCategory: "దశ 1/5: ఇది ఏ రకమైన పంట?",
@@ -172,6 +180,8 @@ const S = {
     myListings: "என் பட்டியல்",
     orders: "ஆர்டர்கள்",
     askQuestion: "கேள்வி கேளுங்கள்",
+    marketPrice: "மண்டி விலை",
+    deliveryWeather: "டெலிவரி வானிலை",
     askPrompt: "Farm Market பற்றி எதையும் கேளுங்கள். தட்டச்சு செய்யுங்கள் அல்லது 🎤 அழுத்திப் பேசுங்கள்.",
     loginFirst: "முதலில் விவசாயியாக உள்நுழையுங்கள், பிறகு பயிரைச் சேர்க்க நான் உதவுகிறேன்.",
     pickCategory: "படி 1/5: இது எந்த வகை பயிர்?",
@@ -208,6 +218,8 @@ const S = {
     myListings: "എന്റെ ലിസ്റ്റ്",
     orders: "ഓർഡറുകൾ",
     askQuestion: "ചോദ്യം ചോദിക്കുക",
+    marketPrice: "മണ്ഡി വില",
+    deliveryWeather: "ഡെലിവറി കാലാവസ്ഥ",
     askPrompt: "Farm Market-നെ കുറിച്ച് എന്തും ചോദിക്കാം. ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ 🎤 അമർത്തി സംസാരിക്കുക.",
     loginFirst: "ആദ്യം കർഷകനായി ലോഗിൻ ചെയ്യുക, എന്നിട്ട് വിള ചേർക്കാൻ ഞാൻ സഹായിക്കാം.",
     pickCategory: "ഘട്ടം 1/5: ഇത് ഏത് തരം വിളയാണ്?",
@@ -381,8 +393,15 @@ export default function AssistantChat({ page = "" }) {
     if (canSpeak && (readReplies || voiceTurn.current)) say(text);
   };
 
+  // Messages sent to the AI when a farmer taps the market-price / weather buttons.
+  // The assistant replies in the farmer's chosen language and asks for anything missing.
+  const MARKET_MSG = "I want today's mandi (market) price for one of my crops. Please ask me which crop.";
+  const WEATHER_MSG =
+    "Is the weather good for delivering my crops in the next 3 days? Please ask me for my village or town if you need it.";
+
   const menuChips = () => [
     { label: `➕ ${g("listCrop")}`, kind: "action", value: "start", tone: "primary" },
+    { label: `🚚 ${g("deliveryWeather")}`, kind: "ai", value: "weather", message: WEATHER_MSG },
     { label: `📋 ${g("myListings")}`, kind: "action", value: "myList" },
     { label: `📦 ${g("orders")}`, kind: "action", value: "orders" },
     { label: `💬 ${g("askQuestion")}`, kind: "action", value: "ask" },
@@ -552,7 +571,15 @@ export default function AssistantChat({ page = "" }) {
       await api.post("/crops", fd, { headers: { "Content-Type": "multipart/form-data" } });
       setFlow(null);
       botSay(g("saved", { name: d.name }), [
-        { label: `➕ ${g("listAnother")}`, kind: "action", value: "again", tone: "primary" },
+        {
+          label: `📈 ${g("marketPrice")}`,
+          kind: "ai",
+          value: "market",
+          tone: "primary",
+          message: `Check today's mandi price for ${d.name} and compare it with my price of ${d.price} rupees per ${d.unit}.`,
+        },
+        { label: `🚚 ${g("deliveryWeather")}`, kind: "ai", value: "weather", message: WEATHER_MSG },
+        { label: `➕ ${g("listAnother")}`, kind: "action", value: "again" },
         { label: `📋 ${g("myListings")}`, kind: "action", value: "myList" },
       ]);
     } catch (err) {
@@ -570,8 +597,22 @@ export default function AssistantChat({ page = "" }) {
     if (sending) return;
     voiceTurn.current = false;
     stopSpeaking();
-    setMessages((prev) => [...prev, { role: "user", text: chip.label, guided: true }]);
+    // AI buttons are real conversation (kept in history under their full message);
+    // other buttons are guided steps and stay out of the AI's history.
+    const isAi = chip.kind === "ai";
+    const aiHistory = messages.filter((m) => !m.guided).map((m) => ({ role: m.role, text: m.aiText || m.text }));
+    setMessages((prev) => [
+      ...prev,
+      isAi
+        ? { role: "user", text: chip.label, aiText: chip.message }
+        : { role: "user", text: chip.label, guided: true },
+    ]);
     const data = flow?.data || {};
+
+    if (isAi) {
+      setFlow(null);
+      return sendToAi(chip.message, false, aiHistory);
+    }
 
     switch (chip.kind) {
       case "category":
@@ -669,6 +710,38 @@ export default function AssistantChat({ page = "" }) {
   // Sending a typed/spoken message
   // ---------------------------------------------------------------------
 
+  // Sends one message to the Gemini assistant and shows the reply.
+  const sendToAi = async (text, wasVoice, history) => {
+    setSending(true);
+    try {
+      const { data } = await api.post("/assistant/chat", {
+        message: text,
+        history, // previous turns, before this one
+        lang,
+        page: location.pathname, // e.g. /trader/login, so the bot knows the role and screen
+      });
+      // Farmers get the tap buttons again under every reply, so they never have to type.
+      setMessages((prev) => [
+        ...prev,
+        { role: "model", text: data.reply, chips: isFarmer ? menuChips() : [] },
+      ]);
+
+      // Read the reply aloud if the user spoke, or if they turned on read-aloud.
+      if (canSpeak && (wasVoice || readReplies)) say(data.reply);
+
+      if (data.toolResult?.type === "registration" && data.toolResult.redirectUrl) {
+        setTimeout(() => navigate(data.toolResult.redirectUrl), 1200);
+      }
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        { role: "model", text: err.response?.data?.message || "Sorry, something went wrong." },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  };
+
   const send = async (e) => {
     e?.preventDefault();
     const text = input.trim();
@@ -685,7 +758,7 @@ export default function AssistantChat({ page = "" }) {
     // Only real conversation goes to Gemini, not the guided button messages.
     const history = messages
       .filter((m) => !m.guided)
-      .map((m) => ({ role: m.role, text: m.text }));
+      .map((m) => ({ role: m.role, text: m.aiText || m.text }));
 
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
@@ -696,30 +769,7 @@ export default function AssistantChat({ page = "" }) {
       return;
     }
 
-    setSending(true);
-    try {
-      const { data } = await api.post("/assistant/chat", {
-        message: text,
-        history, // previous turns, before this one
-        lang,
-        page: location.pathname, // e.g. /trader/login, so the bot knows the role and screen
-      });
-      setMessages((prev) => [...prev, { role: "model", text: data.reply }]);
-
-      // Read the reply aloud if the user spoke, or if they turned on read-aloud.
-      if (canSpeak && (wasVoice || readReplies)) say(data.reply);
-
-      if (data.toolResult?.type === "registration" && data.toolResult.redirectUrl) {
-        setTimeout(() => navigate(data.toolResult.redirectUrl), 1200);
-      }
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "model", text: err.response?.data?.message || "Sorry, something went wrong." },
-      ]);
-    } finally {
-      setSending(false);
-    }
+    await sendToAi(text, wasVoice, history);
   };
 
   if (!open) {
