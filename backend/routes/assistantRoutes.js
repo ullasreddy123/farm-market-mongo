@@ -33,7 +33,7 @@ router.post("/chat", attachUserIfPresent, async (req, res) => {
     }
 
     const client = getGeminiClient();
-    const toolDeclarations = await buildToolDeclarations();
+    const toolDeclarations = await buildToolDeclarations(req.user);
     const languageName = LANG_NAMES[lang] || "English";
     const loggedIn = Boolean(req.user);
     const role = req.user?.role || "visitor";
@@ -62,6 +62,15 @@ Important rules:
 
 Farmers also have a step-by-step \"List a crop\" button in this chat that needs no typing. If a farmer seems unsure how to list a crop, or has not given all the details, tell them to tap that button instead of asking many questions. Use addCrop only when they have already given every detail.
 For adding a crop, collect and confirm: crop name, category, quantity, unit, and price per unit. Description is optional. You may ask one or two missing questions at a time.
+${role === "farmer" ? `
+Farmer-only market and delivery help (you have the tools getMandiPrice and getDeliveryAdvice):
+- When a farmer asks about market price / mandi rate / bhav, call getMandiPrice. If they did not name a crop, ask which crop. If you know their own price for it, pass farmerPrice and farmerUnit so you can compare.
+- Quote prices only from the tool result. Always say the price is per quintal (100 kg) and also give the per-kg figure, mention the date and where it applies (scope), and name the source as Agmarknet (Government of India). If the tool says the area was widened, say so. Never invent or predict prices, and never promise what they will earn.
+- If the comparison verdict is "below", tell them their price is under the market average and they could consider raising it; if "above", warn it may be harder to sell; if "near", say it is in line. It is their decision.
+- When a farmer asks about delivery, transport, or whether the weather is good to send crops, call getDeliveryAdvice. If you do not know their place, ask for their village or town first. Use only the tool result: name the best day, explain any risky days briefly, and give the tips.
+- If a tool says the service is unavailable, say so plainly and suggest trying again later.
+- Be a helpful guide: after answering, offer one short, relevant next step (for example checking delivery weather after a price answer).` : `
+Market prices and delivery weather advice are only for logged-in farmers. If a trader or visitor asks, say that politely and, for a visitor, suggest registering as a farmer.`}
 For registration, collect only name and Indian 10-digit phone number; then use startRegistration. Password and OTP must be entered on the secure registration page.`;
 
     const contents = [
