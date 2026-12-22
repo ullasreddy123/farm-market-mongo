@@ -1,7 +1,6 @@
 const Crop = require("../models/Crop");
 const Category = require("../models/Category");
 const User = require("../models/User");
-const { getMandiPrices } = require("./mandiService");
 const { getDeliveryAdvice } = require("./deliveryAdvice");
 
 // Builds the tool declarations Gemini can choose to call. Category keys are
